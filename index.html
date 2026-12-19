@@ -239,6 +239,31 @@ h1, h2 { margin: 2px 0 0; font-size: 22px; font-weight: 700; }
 .kh-bar { height: 10px; border-radius: 999px; background: #ece5d8; overflow: hidden; margin: 8px 0 12px; }
 .kh-bar span { display: block; height: 100%; background: var(--teal); width: 0; transition: width .3s; }
 
+/* شريط الأقسام */
+.nav {
+  position: sticky; top: 0; z-index: 40;
+  margin: 0 -14px 14px; padding: 10px 14px 6px;
+  background: rgba(242, 237, 227, .96);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(6px);
+}
+.nav-in { display: flex; gap: 8px; overflow-x: auto; max-width: 760px; margin: 0 auto; padding-bottom: 2px; scrollbar-width: none; }
+.nav-in::-webkit-scrollbar { display: none; }
+.nav-btn {
+  flex: 0 0 auto; font-family: inherit; font-size: 15px; padding: 9px 15px; min-height: 44px;
+  border-radius: 999px; border: 1px solid var(--teal); background: #fffdf8; color: var(--teal); cursor: pointer;
+}
+.nav-btn:active { transform: translateY(1px); }
+.nav-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.nav-note { max-width: 760px; margin: 6px auto 0; font-size: 12.5px; color: var(--ink-3); min-height: 0; }
+main section.card { scroll-margin-top: 74px; }
+.card.flash { animation: cardFlash 1.1s ease; }
+@keyframes cardFlash {
+  0% { box-shadow: 0 0 0 3px rgba(15, 61, 58, .30); }
+  100% { box-shadow: 0 1px 2px rgba(35, 32, 27, .04); }
+}
+@media (min-width: 720px) { .nav { margin-inline: -22px; padding-inline: 22px; } }
+
 </style>
 </head>
 <body>
@@ -254,7 +279,12 @@ h1, h2 { margin: 2px 0 0; font-size: 22px; font-weight: 700; }
 </header>
 
 <main>
-  <section class="card" aria-labelledby="search-title">
+  <nav class="nav" aria-label="أقسام التطبيق">
+    <div class="nav-in" id="nav"></div>
+    <p class="nav-note" id="nav-note" role="status"></p>
+  </nav>
+
+  <section class="card" id="search-card" aria-labelledby="search-title">
     <div class="card-head">
       <p class="eyebrow">البحث</p>
       <h2 id="search-title">ابحث في المصحف</h2>
@@ -326,7 +356,7 @@ h1, h2 { margin: 2px 0 0; font-size: 22px; font-weight: 700; }
     <div class="par-grid" id="par-grid"></div>
   </section>
 
-  <section class="card" aria-labelledby="books-title">
+  <section class="card" id="books-card" aria-labelledby="books-title">
     <div class="card-head">
       <p class="eyebrow">الطبقات</p>
       <h2 id="books-title">الكتب الاثنا عشر</h2>
@@ -831,6 +861,57 @@ function renderParallel() {
   });
 }
 
+/* ---------- شريط الأقسام ---------- */
+const SECTIONS = [
+  { id: 'mushaf-card', label: 'المصحف' },
+  { id: 'waqafat-card', label: 'الهدايات' },
+  { id: 'parallel', label: 'التفاسير' },
+  { id: 'books-card', label: 'الكتب' },
+  { id: 'khatma-card', label: 'الختمة' },
+  { id: 'surah-card', label: 'بطاقة السورة' },
+  { id: 'search-card', label: 'البحث' },
+  { id: 'nazair', label: 'النظائر' }
+];
+
+function navNote(msg) {
+  const n = el('nav-note');
+  if (n) n.textContent = msg || '';
+}
+
+function jumpTo(sec, label) {
+  if (!sec) return;
+  if (sec.hidden) {
+    navNote('«' + label + '» لم تُدخل لهذه السورة بعد؛ تُضاف سورة كل يوم.');
+    return;
+  }
+  navNote('');
+  sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  sec.classList.remove('flash');
+  void sec.offsetWidth;
+  sec.classList.add('flash');
+}
+
+function renderNav() {
+  const box = el('nav');
+  if (!box) return;
+  box.textContent = '';
+  SECTIONS.forEach((s) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'nav-btn';
+    b.textContent = s.label;
+    b.addEventListener('click', () => {
+      if (s.id === 'nazair') {
+        navNote('النظائر تُعرض لآية واحدة: هذه نظائر الآية الأولى من السورة.');
+        openNazair(state.surah, 1);
+        return;
+      }
+      jumpTo(el(s.id), s.label);
+    });
+    box.appendChild(b);
+  });
+}
+
 async function boot() {
   try {
     let books, taf;
@@ -861,6 +942,7 @@ async function boot() {
     renderKhatma();
     renderBooks(books);
     renderParallel();
+    renderNav();
   } catch (e) {
     el('flow').textContent = 'تعذّر تحميل المحتوى.';
   }
@@ -873,7 +955,7 @@ async function boot() {
   addEventListener('offline', paintNet);
 
   const sel = el('surah-select');
-  if (sel) sel.addEventListener('change', () => { state.surah = Number(sel.value); renderMushaf(); renderSurahCard(); renderWaqafat(); });
+  if (sel) sel.addEventListener('change', () => { state.surah = Number(sel.value); navNote(''); renderMushaf(); renderSurahCard(); renderWaqafat(); });
   const q = el('q');
   if (q) {
     q.addEventListener('input', () => { clearTimeout(q._t); q._t = setTimeout(doSearch, 250); });
