@@ -241,28 +241,38 @@ h1, h2 { margin: 2px 0 0; font-size: 22px; font-weight: 700; }
 
 /* شريط الأقسام */
 .nav {
-  position: sticky; top: 0; z-index: 40;
-  margin: 0 -14px 14px; padding: 10px 14px 6px;
+  margin: 0 -14px 14px; padding: 10px 14px 8px;
   background: rgba(242, 237, 227, .96);
   border-bottom: 1px solid var(--line);
-  backdrop-filter: blur(6px);
 }
-.nav-in { display: flex; gap: 8px; overflow-x: auto; max-width: 760px; margin: 0 auto; padding-bottom: 2px; scrollbar-width: none; }
-.nav-in::-webkit-scrollbar { display: none; }
+.nav-in { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 760px; margin: 0 auto; }
 .nav-btn {
-  flex: 0 0 auto; font-family: inherit; font-size: 15px; padding: 9px 15px; min-height: 44px;
-  border-radius: 999px; border: 1px solid var(--teal); background: #fffdf8; color: var(--teal); cursor: pointer;
+  font-family: inherit; font-size: 14px; padding: 8px 4px; min-height: 44px;
+  border-radius: 10px; border: 1px solid var(--teal); background: #fffdf8; color: var(--teal); cursor: pointer;
+  white-space: nowrap;
 }
 .nav-btn:active { transform: translateY(1px); }
 .nav-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .nav-note { max-width: 760px; margin: 6px auto 0; font-size: 12.5px; color: var(--ink-3); min-height: 0; }
-main section.card { scroll-margin-top: 74px; }
+main section.card { scroll-margin-top: 14px; }
 .card.flash { animation: cardFlash 1.1s ease; }
 @keyframes cardFlash {
   0% { box-shadow: 0 0 0 3px rgba(15, 61, 58, .30); }
   100% { box-shadow: 0 1px 2px rgba(35, 32, 27, .04); }
 }
-@media (min-width: 720px) { .nav { margin-inline: -22px; padding-inline: 22px; } }
+.totop {
+  position: fixed; inset-inline-start: 16px; bottom: 18px; z-index: 50;
+  width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--teal);
+  background: var(--teal); color: #fff; font-size: 20px; line-height: 1; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(15, 61, 58, .28);
+}
+@media (min-width: 720px) {
+  .nav { position: sticky; top: 0; z-index: 40; margin-inline: -22px; padding-inline: 22px; backdrop-filter: blur(6px); }
+  .nav-in { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .nav-in::-webkit-scrollbar { display: none; }
+  .nav-btn { flex: 0 0 auto; font-size: 15px; padding: 9px 15px; border-radius: 999px; }
+  main section.card { scroll-margin-top: 74px; }
+}
 
 </style>
 </head>
@@ -387,6 +397,8 @@ main section.card { scroll-margin-top: 74px; }
     <p>مَنهَل — نموذج النسخة الأولى. لا يجمع التطبيق بيانات ولا يرسل شيئًا.</p>
   </footer>
 </main>
+
+<button class="totop" id="totop" type="button" aria-label="أعلى الصفحة" hidden>↑</button>
 
 <div class="sheet" id="sheet" hidden>
   <div class="sheet-back" data-close></div>
@@ -943,6 +955,13 @@ async function boot() {
     renderBooks(books);
     renderParallel();
     renderNav();
+    const top = el('totop');
+    if (top) {
+      const syncTop = () => { top.hidden = window.scrollY < 600; };
+      addEventListener('scroll', syncTop, { passive: true });
+      top.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      syncTop();
+    }
   } catch (e) {
     el('flow').textContent = 'تعذّر تحميل المحتوى.';
   }
