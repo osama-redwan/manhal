@@ -298,8 +298,8 @@ main section.card { scroll-margin-top: 14px; }
 .pr-month-wrap { margin-top: 10px; }
 .pr-month-wrap summary { cursor: pointer; font-size: 15px; color: var(--teal); padding: 8px 0; }
 .pr-table-wrap { overflow-x: auto; margin-top: 8px; }
-.pr-table { border-collapse: collapse; width: 100%; font-size: 13px; }
-.pr-table th, .pr-table td { border: 1px solid var(--line); padding: 6px 8px; text-align: center; white-space: nowrap; }
+.pr-table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+.pr-table th, .pr-table td { border: 1px solid var(--line); padding: 5px 6px; text-align: center; white-space: nowrap; }
 .pr-table th { background: var(--teal-wash); color: var(--teal); font-weight: 600; }
 .pr-table tr.today td { background: #f6efe0; font-weight: 700; }
 .pr-table td.day { color: var(--ink-2); }
@@ -386,6 +386,7 @@ main section.card { scroll-margin-top: 14px; }
     <div class="pr-today" id="pr-today"></div>
     <details class="pr-month-wrap" id="pr-month-wrap">
       <summary>مواقيت الشهر كاملًا</summary>
+      <p class="hint">اسحب الجدول أفقيًا لرؤية بقية الأوقات.</p>
       <div class="pr-table-wrap"><table class="pr-table" id="pr-month"></table></div>
     </details>
     <p class="credit" id="pr-credit">المواقيت من واجهة Aladhan (aladhan.com). تُحفظ آخر نسخة في هذا المتصفح لتعمل دون اتصال.</p>
@@ -1094,6 +1095,7 @@ const PR_METHODS = [
   { id: 1, n: 'جامعة العلوم الإسلامية، كراتشي' },
   { id: 2, n: 'الجمعية الإسلامية لأمريكا الشمالية' }
 ];
+const PR_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const PR_NAMES = [['Fajr', 'الفجر'], ['Sunrise', 'الشروق'], ['Dhuhr', 'الظهر'], ['Asr', 'العصر'], ['Maghrib', 'المغرب'], ['Isha', 'العشاء']];
 
 function prLoad() {
@@ -1190,7 +1192,7 @@ async function renderPrayer(force) {
     const tr = document.createElement('tr');
     if (String(hh.day) === todayH) tr.className = 'today';
     tr.innerHTML = '<td class="day">' + esc(hh.weekday.ar) + '</td><td>' + toAr(hh.day) + '</td>' +
-      '<td>' + toAr(gg.day) + ' ' + esc(gg.month.en) + '</td>' +
+      '<td>' + toAr(gg.day) + ' ' + esc(PR_MONTHS[Number(gg.month.number) - 1] || gg.month.en) + '</td>' +
       PR_NAMES.map(([k]) => '<td>' + toAr(prClean(row.timings[k])) + '</td>').join('');
     table.appendChild(tr);
   });
