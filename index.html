@@ -236,6 +236,9 @@ h1, h2 { margin: 2px 0 0; font-size: 22px; font-weight: 700; }
 
 .wq-ref.static { border-color: var(--line); color: var(--ink-3); cursor: default; }
 
+.kh-bar { height: 10px; border-radius: 999px; background: #ece5d8; overflow: hidden; margin: 8px 0 12px; }
+.kh-bar span { display: block; height: 100%; background: var(--teal); width: 0; transition: width .3s; }
+
 </style>
 </head>
 <body>
@@ -280,6 +283,21 @@ h1, h2 { margin: 2px 0 0; font-size: 22px; font-weight: 700; }
     </div>
     <p class="hint">اضغط كلمة تحتها خطّ لمعناها في غريب القرآن، واضغط رقم الآية لنسخها.</p>
     <p class="credit">النص والخط: مجمع الملك فهد لطباعة المصحف الشريف، رواية حفص، إصدار ٣٫٠.</p>
+  </section>
+
+  <section class="card" id="khatma-card" aria-labelledby="kh-title">
+    <div class="card-head">
+      <p class="eyebrow">المرحلة الثانية</p>
+      <h2 id="kh-title">خطة الختمة</h2>
+    </div>
+    <div class="row" id="kh-chips" role="group" aria-label="مدة الختمة"></div>
+    <p class="hint" id="kh-status"></p>
+    <div class="kh-bar"><span id="kh-fill"></span></div>
+    <div class="row">
+      <button class="btn" type="button" id="kh-done">أتممت ورد اليوم</button>
+      <button class="btn ghost" type="button" id="kh-open">افتح ورد اليوم</button>
+    </div>
+    <p class="credit">يُحفظ تقدمك في هذا المتصفح وحده، دون حساب.</p>
   </section>
 
   <section class="card" id="surah-card" aria-labelledby="scard-title" hidden>
@@ -541,7 +559,8 @@ function openVerse(sn, an) {
       '<button class="btn ghost" type="button" id="copy-all">نسخ السورة كاملة</button>' +
     '</div>' +
     '<p class="status" id="status" role="status"></p>' +
-    (sn === 93 ? '<div class="row"><button class="btn ghost" type="button" id="go-par">القراءة المتوازية</button></div>' : '') +
+    '<div class="row"><button class="btn ghost" type="button" id="go-nz">النظائر</button>' +
+      (sn === 93 ? '<button class="btn ghost" type="button" id="go-par">القراءة المتوازية</button>' : '') + '</div>' +
     '<p class="cite">الإحالة بصيغة «سورة ' + esc(s.name) + ': ' + an + '» بأرقام لاتينية لتسهيل البحث في الملفات.</p>'
   );
 
@@ -584,6 +603,8 @@ function openVerse(sn, an) {
     }).join('\n');
     copy(all, ' — السورة كاملة');
   });
+  const gn = el('go-nz');
+  if (gn) gn.addEventListener('click', () => { closeSheet(); setTimeout(() => openNazair(sn, an), 120); });
   const gp = el('go-par');
   if (gp) gp.addEventListener('click', () => {
     closeSheet();
@@ -632,6 +653,85 @@ function renderWaqafat() {
     body.appendChild(art);
   });
   sec.hidden = false;
+}
+
+/* ---------- خطة الختمة ---------- */
+const KH_KEY = 'manhal.khatma.v1';
+function khLoad() { try { return JSON.parse(localStorage.getItem(KH_KEY)) || null; } catch (e) { return null; } }
+function khSave(o) { try { localStorage.setItem(KH_KEY, JSON.stringify(o)); } catch (e) {} }
+function ayahIndex() {
+  const idx = [];
+  quran.forEach((s) => s.verses.forEach((_, i) => idx.push({ sn: s.n, an: i + 1 })));
+  return idx;
+}
+function renderKhatma() {
+  const chips = el('kh-chips');
+  if (!chips || !quran) return;
+  let st = khLoad() || { days: 30, start: null, done: 0 };
+  const paint = () => {
+    chips.textContent = '';
+    [30, 60, 90, 180].forEach((d) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = toAr(d) + ' يومًا';
+      b.setAttribute('aria-pressed', String(st.days === d));
+      b.addEventListener('click', () => { st = { days: d, start: new Date().toISOString().slice(0, 10), done: 0 }; khSave(st); paint(); });
+      chips.appendChild(b);
+    });
+    const idx = ayahIndex();
+    const per = Math.ceil(idx.length / st.days);
+    const dayNo = Math.min(st.days, st.done + 1);
+    const from = idx[Math.min(idx.length - 1, (dayNo - 1) * per)];
+    const to = idx[Math.min(idx.length - 1, dayNo * per - 1)];
+    el('kh-status').textContent = st.start
+      ? 'اليوم ' + toAr(dayNo) + ' من ' + toAr(st.days) + ' · وردك: ' + surahByNo(from.sn).name + ' ' + toAr(from.an) + ' — ' + surahByNo(to.sn).name + ' ' + toAr(to.an)
+      : 'اختر مدة الختمة لتبدأ.';
+    el('kh-fill').style.width = Math.round((st.done / st.days) * 100) + '%';
+  };
+  el('kh-done').addEventListener('click', () => { if (!st.start) return; if (st.done < st.days) st.done += 1; khSave(st); paint(); });
+  el('kh-open').addEventListener('click', () => {
+    if (!st.start) return;
+    const idx = ayahIndex();
+    const per = Math.ceil(idx.length / st.days);
+    const dayNo = Math.min(st.days, st.done + 1);
+    const from = idx[Math.min(idx.length - 1, (dayNo - 1) * per)];
+    goTo(from.sn, from.an);
+  });
+  paint();
+}
+
+/* ---------- النظائر ---------- */
+function openNazair(sn, an) {
+  const v = verseObj(sn, an);
+  const set = new Set(NORM(v.uthmani).split(' ').filter((t) => t.length > 2));
+  const hits = [];
+  quran.forEach((s) => s.verses.forEach((t, i) => {
+    if (s.n === sn && i + 1 === an) return;
+    const tt = new Set(NORM(t).split(' ').filter((x) => x.length > 2));
+    let common = 0;
+    set.forEach((x) => { if (tt.has(x)) common += 1; });
+    const score = common / Math.max(1, set.size);
+    if (score >= 0.6 && common >= 3) hits.push({ sn: s.n, an: i + 1, name: s.name, text: t, score });
+  }));
+  hits.sort((a, b) => b.score - a.score);
+  const top = hits.slice(0, 12);
+  sheet(
+    '<h3>النظائر — الآية ' + toAr(an) + ' من سورة ' + esc(surahByNo(sn).name) + '</h3>' +
+    '<p class="where">الآيات التي تشترك معها في أكثر ألفاظها.</p>' +
+    (top.length ? '<div class="results" id="nz"></div>' : '<p class="entry">لا نظائر قريبة.</p>') +
+    '<p class="cite">مقارنة لفظية آليّة بعد تجريد التشكيل؛ ليست حكمًا على التشابه المعنوي.</p>'
+  );
+  const box = el('nz');
+  if (box) top.forEach((h) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'hit';
+    b.innerHTML = '<span class="hit-ref">' + esc(h.name) + ' · ' + toAr(h.an) + '</span>' +
+      '<span class="hit-text">' + esc(h.text.slice(0, 120)) + (h.text.length > 120 ? '…' : '') + '</span>';
+    b.addEventListener('click', () => goTo(h.sn, h.an));
+    box.appendChild(b);
+  });
 }
 
 /* ---------- البحث ---------- */
@@ -757,6 +857,7 @@ async function boot() {
     renderMushaf();
     renderSurahCard();
     renderWaqafat();
+    renderKhatma();
     renderBooks(books);
     renderParallel();
   } catch (e) {
