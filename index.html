@@ -351,6 +351,20 @@ main section.card { scroll-margin-top: 14px; }
 }
 .nav-btn[aria-current="true"] { background: var(--teal); color: #fff; border-color: var(--teal); }
 
+/* زر الرجوع داخل الشاشات */
+.card > .back-home {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--teal);
+  background: #fff;
+  font-size: 13px;
+}
+.card > .back-home:hover { border-color: var(--teal); }
+.nav { padding: 6px 0; }
+
 </style>
 </head>
 <body>
@@ -732,6 +746,8 @@ function gotoPage(p) {
   const first = (PAGES && PAGES[n - 1] && PAGES[n - 1][0]) || null;
   if (first) { state.surah = first[0]; const sel = el('surah-select'); if (sel) sel.value = String(first[0]); }
   renderMushaf();
+  const card = el('mushaf-card');
+  if (card) window.scrollTo({ top: Math.max(0, card.offsetTop - 8), behavior: 'auto' });
 }
 
 /* ---------- تقليب الصفحات بالسحب ---------- */
@@ -1257,21 +1273,18 @@ function renderNav() {
   const box = el('nav');
   if (!box) return;
   box.textContent = '';
-  SECTIONS.forEach((s) => {
+  // شريط الأزرار أُلغي: التنقل من البطاقات في الرئيسية، وفي كل شاشة زر رجوع.
+}
+
+function renderBackButtons() {
+  allViews().forEach((sec) => {
+    if (sec.id === 'home' || sec.querySelector('.back-home')) return;
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'nav-btn';
-    b.dataset.view = s.id;
-    b.textContent = s.label;
-    b.addEventListener('click', () => {
-      if (s.id === 'nazair') {
-        navNote('النظائر تُعرض لآية واحدة: هذه نظائر الآية الأولى من السورة.');
-        openNazair(state.surah, 1);
-        return;
-      }
-      jumpTo(el(s.id), s.label);
-    });
-    box.appendChild(b);
+    b.className = 'back-home';
+    b.textContent = '→ رجوع إلى الرئيسية';
+    b.addEventListener('click', () => showView('home'));
+    sec.insertBefore(b, sec.firstChild);
   });
 }
 
@@ -1460,6 +1473,7 @@ async function boot() {
     renderBooks(books);
     renderParallel();
     renderNav();
+    renderBackButtons();
     renderHome();
     showView('home');
     const brand = document.querySelector('.brand');
