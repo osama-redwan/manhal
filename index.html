@@ -467,6 +467,7 @@ main section.card { scroll-margin-top: 14px; }
       <li>مواقيت الصلاة: مواقيت اليوم والشهر، بتحديد المدينة أو الموقع، وطريقة حساب قابلة للاختيار، وتعمل دون اتصال بعد أول جلب.</li>
       <li>هدايات جزء عمّ: ١٩٢ هداية في ٢٤ سورة من «هدايات القرآن الكريم» بعزو الصفحة، وتُزاد سورة كل يوم حتى يكتمل جزء عمّ.</li>
       <li>معاني كلمات القرآن: الكلمات المظلَّلة في المصحف تُفتح بمعناها من «السراج في بيان غريب القرآن» لمحمد الخضيري.</li>
+      <li>تقليب صفحات المصحف بالسحب: اسحب بإصبعك يمينًا أو يسارًا في عرض الصفحات.</li>
       <li><bdi>تحضير الدرس</bdi>: لم يُدخل بعد.</li>
       <li>التطبيق يعمل دون اتصال بعد أول زيارة، ويُثبَّت على الشاشة الرئيسية.</li>
     </ul>
@@ -684,6 +685,30 @@ function gotoPage(p) {
   const first = (PAGES && PAGES[n - 1] && PAGES[n - 1][0]) || null;
   if (first) { state.surah = first[0]; const sel = el('surah-select'); if (sel) sel.value = String(first[0]); }
   renderMushaf();
+}
+
+/* ---------- تقليب الصفحات بالسحب ---------- */
+function wireSwipe() {
+  const flow = el('flow');
+  if (!flow) return;
+  let sx = 0, sy = 0, st = 0, active = false;
+  flow.addEventListener('touchstart', (ev) => {
+    if (state.mode !== 'page' || !ev.touches || ev.touches.length !== 1) return;
+    const t = ev.touches[0];
+    sx = t.clientX; sy = t.clientY; st = Date.now(); active = true;
+  }, { passive: true });
+  flow.addEventListener('touchend', (ev) => {
+    if (!active) return;
+    active = false;
+    if (state.mode !== 'page') return;
+    const t = (ev.changedTouches && ev.changedTouches[0]) || null;
+    if (!t) return;
+    const dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Date.now() - st > 900) return;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx < 0) gotoPage((state.page || 1) + 1);
+    else gotoPage((state.page || 1) - 1);
+  }, { passive: true });
 }
 
 function renderSurahPicker() {
@@ -1329,6 +1354,7 @@ async function boot() {
     tafsir = taf;
     (taf.books || []).forEach((b) => { tafsirByShamela[String(b.shamela)] = b; });
     renderSurahPicker();
+    wireSwipe();
     renderMushaf();
     renderSurahCard();
     renderWaqafat();
