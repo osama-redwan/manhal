@@ -9,6 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="desktop.css">
 </head>
 <body>
 <header class="top">
@@ -23,6 +24,16 @@
   </div>
 </header>
 
+<aside class="app-side" aria-label="أقسام التطبيق">
+  <div class="side-brand">
+    <b>مَنهَل</b>
+    <span>برنامج القرآن الكريم والتفسير واللطائف</span>
+  </div>
+  <p class="side-search">ابحث بكلمة أو برقم آية</p>
+  <nav class="side-nav" id="side-nav" aria-label="الأقسام"></nav>
+  <p class="side-date" id="side-date"></p>
+</aside>
+
 <main>
   <nav class="nav" aria-label="أقسام التطبيق">
     <div class="nav-in" id="nav"></div>
@@ -36,6 +47,7 @@
       <p class="hint">اختر ما تريد: المصحف، أو الهدايات، أو التفاسير، أو المواقيت.</p>
     </div>
     <div id="hero"></div>
+    <div id="home-khatma"></div>
     <div id="home-mushaf"></div>
     <div class="home-grid" id="home-grid"></div>
   </section>
@@ -203,6 +215,7 @@
 </div>
 
 <script src="app.js"></script>
+<script src="desktop.js"></script>
 
 <nav class="bottom-nav" aria-label="التنقل السفلي">
   <button type="button" data-go="home" class="bn on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/></svg><span>الرئيسية</span></button>
