@@ -1,0 +1,24 @@
+/* أثر فوري لكل زر: لون + انكماش + اهتزاز */
+button, .home-tile, .mcard, .bn, .side-item, .kh-btn, .back-home, .tile {
+  transition: transform .09s ease, background-color .12s ease, box-shadow .12s ease, filter .12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+button:active, .home-tile:active, .mcard:active, .bn:active, .side-item:active, .kh-btn:active, .back-home:active {
+  transform: scale(.96);
+  filter: brightness(.94);
+}
+button.pressed, .home-tile.pressed, .mcard.pressed, .bn.pressed, .side-item.pressed, .kh-btn.pressed {
+  background-color: rgba(201,167,92,.22);
+  box-shadow: 0 0 0 2px rgba(201,167,92,.55);
+}
+.bn.pressed { background-color: rgba(201,167,92,.18); }
+.side-item.pressed { background-color: rgba(201,167,92,.28); }
+
+/* شريط تقدّم علوي عند أي طلب شبكة */
+#mh-progress {
+  position: fixed; top: 0; left: 0; height: 3px; width: 0;
+  background: linear-gradient(90deg, #c9a75c, #e2c98d);
+  z-index: 9999; opacity: 0; transition: width .25s ease, opacity .2s ease;
+  box-shadow: 0 0 8px rgba(201,167,92,.8);
+}
+#mh-progress.on { opacity: 1; }
