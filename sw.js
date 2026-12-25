@@ -1,5 +1,5 @@
-const CACHE = 'manhal-v47';
-const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'desktop.css', 'desktop.js', 'fix.css', 'feedback.css', 'feedback.js'];
+const CACHE = 'manhal-v48';
+const ASSETS = ['./', 'index.html', 'styles.css', 'app-48.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'desktop.css', 'desktop.js', 'fix.css', 'feedback.css', 'feedback.js'];
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
 });
